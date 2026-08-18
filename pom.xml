@@ -6,7 +6,7 @@
 
     <groupId>cn.junki</groupId>
     <artifactId>codex-spring-boot-starter</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
     <name>codex-spring-boot-starter</name>
     <description>Spring Boot starter for invoking the local Codex CLI</description>
     <url>https://github.com/classfang/codex-spring-boot-starter</url>

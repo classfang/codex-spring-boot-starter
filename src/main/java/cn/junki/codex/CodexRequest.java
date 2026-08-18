@@ -22,6 +22,8 @@ public final class CodexRequest {
     private final Boolean ephemeral;
     private final Boolean skipGitRepoCheck;
     private final List<String> additionalArguments;
+    private final String threadId;
+    private final Path outputSchema;
 
     private CodexRequest(Builder builder) {
         this.prompt = builder.prompt;
@@ -33,6 +35,8 @@ public final class CodexRequest {
         this.ephemeral = builder.ephemeral;
         this.skipGitRepoCheck = builder.skipGitRepoCheck;
         this.additionalArguments = Collections.unmodifiableList(new ArrayList<>(builder.additionalArguments));
+        this.threadId = builder.threadId;
+        this.outputSchema = builder.outputSchema;
     }
 
     /**
@@ -90,6 +94,10 @@ public final class CodexRequest {
      * @return immutable request-specific CLI arguments
      */
     public List<String> getAdditionalArguments() { return additionalArguments; }
+    /** Returns the persisted thread to resume. @return thread identifier, or {@code null} */
+    public String getThreadId() { return threadId; }
+    /** Returns the JSON Schema used to constrain the final response. @return schema path, or {@code null} */
+    public Path getOutputSchema() { return outputSchema; }
 
     /**
      * Fluent builder for {@link CodexRequest}.
@@ -106,6 +114,8 @@ public final class CodexRequest {
         private Boolean ephemeral;
         private Boolean skipGitRepoCheck;
         private final List<String> additionalArguments = new ArrayList<>();
+        private String threadId;
+        private Path outputSchema;
 
         private Builder(String prompt) {
             this.prompt = Objects.requireNonNull(prompt, "prompt must not be null");
@@ -169,6 +179,25 @@ public final class CodexRequest {
          */
         public Builder additionalArgument(String value) {
             this.additionalArguments.add(Objects.requireNonNull(value));
+            return this;
+        }
+        /**
+         * Resumes the supplied persisted Codex thread.
+         * @param value persisted thread identifier
+         * @return this builder
+         */
+        public Builder threadId(String value) {
+            if (value == null || value.isBlank()) throw new IllegalArgumentException("threadId must not be blank");
+            this.threadId = value;
+            return this;
+        }
+        /**
+         * Uses a JSON Schema file to constrain the final agent response.
+         * @param value JSON Schema file
+         * @return this builder
+         */
+        public Builder outputSchema(Path value) {
+            this.outputSchema = Objects.requireNonNull(value, "outputSchema must not be null");
             return this;
         }
         /**

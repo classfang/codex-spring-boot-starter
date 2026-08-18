@@ -2,6 +2,10 @@
   <img src="docs/images/codex-spring-logo.png" alt="Codex and Spring Boot combined logo" width="560">
 </p>
 
+<p align="center">
+  <strong>English</strong> | <a href="README.zh-CN.md">简体中文</a>
+</p>
+
 # codex-spring-boot-starter
 
 Invoke a locally installed and authenticated Codex CLI through Spring Boot's standard auto-configuration mechanism, wait for the task to complete, and retrieve the final response.
@@ -18,7 +22,7 @@ Invoke a locally installed and authenticated Codex CLI through Spring Boot's sta
 <dependency>
     <groupId>cn.junki</groupId>
     <artifactId>codex-spring-boot-starter</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
 </dependency>
 ```
 
@@ -47,6 +51,75 @@ public class CodingService {
 ```
 
 `execute` is synchronous. It sends the task to `codex exec --json` through stdin, waits for the process to finish, and returns the final agent response. `CodexResponse` also contains the thread ID, token usage, elapsed time, and raw JSONL events.
+
+## Asynchronous Execution and Cancellation
+
+Use `submit` when a task should not block the calling thread. The returned task
+exposes a `CompletableFuture` and can terminate the CLI process and its child
+processes when cancelled:
+
+```java
+CodexTask task = codexClient.submit("Run the tests and fix any failures");
+
+task.future().thenAccept(response -> System.out.println(response.output()));
+
+// When the result is no longer needed:
+task.cancel();
+```
+
+## Streaming Events
+
+Both synchronous and asynchronous executions can report typed JSONL events as
+soon as the CLI emits them:
+
+```java
+CodexResponse response = codexClient.execute(
+        CodexRequest.builder("Refactor the service").build(),
+        event -> {
+            if (event instanceof CodexEvent.ItemCompleted completed) {
+                System.out.println(completed.item());
+            }
+        });
+```
+
+Known event types are represented by `ThreadStarted`, `ItemStarted`,
+`ItemCompleted`, and `TurnCompleted`. New or unrecognized CLI event types are
+preserved as `CodexEvent.Other`, including their original JSON.
+
+## Resume a Thread
+
+Persisted Codex threads can be continued using the thread ID returned by an
+earlier response:
+
+```java
+CodexResponse first = codexClient.execute("Inspect the failing tests");
+CodexResponse next = codexClient.resume(
+        first.threadId(),
+        "Now implement the fixes you proposed");
+```
+
+The same behavior is available through
+`CodexRequest.builder(prompt).threadId(threadId)` when request-level options are
+needed.
+
+## Structured Output
+
+Provide a JSON Schema accepted by `codex exec --output-schema`, then ask the
+client to deserialize the final response:
+
+```java
+record Analysis(String summary, List<String> findings) {}
+
+CodexRequest request = CodexRequest.builder("Analyze this project")
+        .outputSchema(Path.of("analysis.schema.json"))
+        .build();
+
+CodexStructuredResponse<Analysis> result =
+        codexClient.execute(request, Analysis.class);
+
+Analysis analysis = result.value();
+CodexResponse rawResponse = result.response();
+```
 
 ## Configuration
 
