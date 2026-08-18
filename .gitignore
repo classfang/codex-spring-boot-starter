@@ -1,5 +1,6 @@
 .DS_Store
 target/
+docs/TODO.md
 
 ### VS Code ###
 .vscode/
