@@ -79,28 +79,6 @@ CodexResponse response = codexClient.execute(CodexRequest.builder("Fix the tests
 
 A `CodexCliException` is thrown if the CLI cannot be started, returns a non-zero exit code, times out, or produces malformed output. For non-zero exits, use `getExitCode()` and `getStandardError()` to inspect the failure.
 
-## Example Application
-
-The standalone [`example`](example) application imports the published `0.1.0`
-artifact and demonstrates normal constructor injection of the auto-configured
-`CodexClient` in a Spring service:
-
-```bash
-cd example
-mvn spring-boot:run
-```
-
-Submit a task after the application starts:
-
-```bash
-curl --request POST http://localhost:8080/codex/execute \
-  --header 'Content-Type: application/json' \
-  --data '{"prompt":"How is the weather in Beijing today?"}'
-```
-
-The example is deliberately not declared as a Maven submodule, so it is not
-built, packaged, signed, or uploaded when the starter is released.
-
 ## Build and Test
 
 ```bash
