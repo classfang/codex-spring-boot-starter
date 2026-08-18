@@ -8,7 +8,7 @@
 
 # codex-spring-boot-starter
 
-通过 Spring Boot 标准自动配置机制调用本地已安装并完成身份验证的 Codex CLI，等待任务执行完成并获取最终响应。
+通过 Spring Boot 自动配置集成本地 Codex CLI，支持同步与异步执行、流式事件、任务取消、会话恢复和结构化输出。
 
 ## 环境要求
 

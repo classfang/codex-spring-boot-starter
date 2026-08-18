@@ -8,7 +8,7 @@
 
 # codex-spring-boot-starter
 
-Invoke a locally installed and authenticated Codex CLI through Spring Boot's standard auto-configuration mechanism, wait for the task to complete, and retrieve the final response.
+Integrate the locally installed Codex CLI with Spring Boot through auto-configuration, with support for synchronous and asynchronous execution, streaming events, cancellation, thread resumption, and structured output.
 
 ## Requirements
 
