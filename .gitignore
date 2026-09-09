@@ -7,4 +7,10 @@ docs/TODO.md
 
 ### IntelliJ IDEA ###
 .idea/
-.mvn
+*.iml
+
+### Maven (包含凭据配置) ###
+.mvn/
+
+### Spring Boot ###
+*.jar.original

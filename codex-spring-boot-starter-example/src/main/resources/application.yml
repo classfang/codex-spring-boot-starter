@@ -1,0 +1,11 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: codex-spring-boot-starter-example
+
+# Codex 配置（可选，使用默认值即可）
+codex:
+  # 可以在这里配置 Codex CLI 的路径等参数
+  # 详见 starter 的 CodexProperties 类
